@@ -10,7 +10,35 @@ import { checkBuyerEmail } from "@/lib/access.functions";
 export const SUPPORT_EMAIL = "pawhavenhousepets@gmail.com";
 export const BUY_URL = "https://pay.cakto.com.br/5mu6vbx";
 
-export function LoginCard({ inactive = false }: { inactive?: boolean }) {
+export function LoginCard({ inactive = false, welcome = false }: { inactive?: boolean; welcome?: boolean }) {
+  return (
+    <div className="flex min-h-screen flex-col items-center justify-center bg-background px-5 py-10">
+      <div className="w-full max-w-sm">
+        {welcome && (
+          <div className="mb-5 rounded-2xl bg-secondary p-4 font-semibold text-secondary-foreground">
+            🎉 ¡Listo! Tu acceso fue activado. Entra con el mismo correo de tu compra.
+          </div>
+        )}
+        <div className="mb-8 text-center">
+          <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-secondary text-primary">
+            <Leaf className="h-8 w-8" />
+          </div>
+          <h1 className="text-3xl font-extrabold text-foreground">Mi Diario Ligero</h1>
+          <p className="mt-2 text-muted-foreground">Tu compañera del Método Cuerpo Ligero</p>
+        </div>
+        {inactive && (
+          <div className="mb-5 rounded-2xl bg-accent p-4 text-accent-foreground">
+            Tu acceso no está activo. Si crees que es un error, escríbenos a{" "}
+            <a className="font-bold underline" href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>
+          </div>
+        )}
+        <LoginForm activating={welcome} />
+      </div>
+    </div>
+  );
+}
+
+export function LoginForm({ activating = false }: { activating?: boolean }) {
   const check = useServerFn(checkBuyerEmail);
   const [email, setEmail] = useState("");
   const [state, setState] = useState<"idle" | "sending" | "sent" | "not_found" | "error">("idle");
@@ -35,23 +63,6 @@ export function LoginCard({ inactive = false }: { inactive?: boolean }) {
   }
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-background px-5 py-10">
-      <div className="w-full max-w-sm">
-        <div className="mb-8 text-center">
-          <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-secondary text-primary">
-            <Leaf className="h-8 w-8" />
-          </div>
-          <h1 className="text-3xl font-extrabold text-foreground">Mi Diario Ligero</h1>
-          <p className="mt-2 text-muted-foreground">Tu compañera del Método Cuerpo Ligero</p>
-        </div>
-
-        {inactive && (
-          <div className="mb-5 rounded-2xl bg-accent p-4 text-accent-foreground">
-            Tu acceso no está activo. Si crees que es un error, escríbenos a{" "}
-            <a className="font-bold underline" href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>
-          </div>
-        )}
-
         <div className="rounded-3xl bg-card p-6 shadow-soft">
           {state === "sent" ? (
             <div className="text-center">
@@ -75,7 +86,13 @@ export function LoginCard({ inactive = false }: { inactive?: boolean }) {
               <Button type="submit" disabled={state === "sending"} className="h-12 w-full rounded-xl text-base font-bold">
                 {state === "sending" ? "Enviando..." : "Enviar enlace de acceso"}
               </Button>
-              {state === "not_found" && (
+              {state === "not_found" && activating && (
+                <div role="alert" className="space-y-3 rounded-2xl bg-muted p-4 text-sm">
+                  <p>Estamos activando tu acceso, intenta de nuevo en 1 minuto.</p>
+                  <Button type="submit" variant="secondary" className="w-full rounded-xl">Intentar de nuevo</Button>
+                </div>
+              )}
+              {state === "not_found" && !activating && (
                 <div role="alert" className="space-y-3 rounded-2xl bg-muted p-4 text-sm">
                   <p>No encontramos una compra con este correo. Usa el mismo correo de tu compra o escríbenos a{" "}
                     <a className="font-bold underline" href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>.</p>
@@ -90,7 +107,5 @@ export function LoginCard({ inactive = false }: { inactive?: boolean }) {
             </form>
           )}
         </div>
-      </div>
-    </div>
   );
 }

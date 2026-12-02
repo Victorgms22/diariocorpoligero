@@ -2,8 +2,10 @@ import { createFileRoute } from "@tanstack/react-router";
 import { LoginCard } from "@/components/app/LoginCard";
 
 export const Route = createFileRoute("/acceso")({
-  validateSearch: (s: Record<string, unknown>): { inactivo?: boolean } =>
-    s["inactivo"] === true || s["inactivo"] === "true" ? { inactivo: true } : {},
+  validateSearch: (s: Record<string, unknown>): { inactivo?: boolean; bienvenida?: boolean } => {
+    const on = (v: unknown) => v === true || v === "true" || v === 1 || v === "1";
+    return { ...(on(s["inactivo"]) ? { inactivo: true } : {}), ...(on(s["bienvenida"]) ? { bienvenida: true } : {}) };
+  },
   head: () => ({
     meta: [
       { title: "Acceso · Mi Diario Ligero" },
@@ -18,6 +20,6 @@ export const Route = createFileRoute("/acceso")({
 });
 
 function Acceso() {
-  const { inactivo } = Route.useSearch();
-  return <LoginCard inactive={!!inactivo} />;
+  const { inactivo, bienvenida } = Route.useSearch();
+  return <LoginCard inactive={!!inactivo} welcome={!!bienvenida} />;
 }
